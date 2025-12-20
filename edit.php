@@ -1,18 +1,47 @@
 <?php
-// Configuration management for Enneagram test page
-$config_file = 'conf.json';
+// Load configuration
+require_once 'config.php';
+
+$config_file = CONFIG_FILE;
 $upload_dir = 'assets/images/';
+$authenticated = false;
+
+// Start session
+session_start();
+
+// Check authentication
+if (isset($_SESSION['authenticated']) && $_SESSION['authenticated'] === true) {
+    $authenticated = true;
+}
+
+// Handle logout
+if (isset($_GET['logout'])) {
+    session_destroy();
+    header('Location: ' . $_SERVER['PHP_SELF']);
+    exit;
+}
+
+// Handle login
+$login_error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_password'])) {
+    if ($_POST['login_password'] === PWD) {
+        $_SESSION['authenticated'] = true;
+        $authenticated = true;
+    } else {
+        $login_error = 'Mot de passe incorrect !';
+    }
+}
 
 $response = ['success' => false, 'message' => ''];
 
-// Load current configuration
+// Load current configuration (only if authenticated)
 $config = [];
-if (file_exists($config_file)) {
+if ($authenticated && file_exists($config_file)) {
     $config = json_decode(file_get_contents($config_file), true);
 }
 
-// Handle form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// Handle form submission (only if authenticated)
+if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['login_password'])) {
     // Update text fields
     if (isset($_POST['title'])) {
         $config['title'] = $_POST['title'];
@@ -83,6 +112,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             max-width: 900px;
             margin: 0 auto;
         }
+        .login-container {
+            max-width: 400px;
+        }
         .section-title {
             font-size: 18px;
             font-weight: 600;
@@ -126,83 +158,136 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-bottom: 30px;
             font-weight: 700;
         }
+        .navbar-top {
+            background: #007bff;
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-radius: 8px 8px 0 0;
+        }
+        .navbar-top .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+        .navbar-top a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .navbar-top a:hover {
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body>
     <div class="editor-container">
-        <h1><i class="fa fa-cog"></i> Éditeur de Configuration - Test Enneagramme</h1>
-
-        <?php if ($response['success']): ?>
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <strong><i class="fa fa-check-circle"></i> Succès !</strong> <?php echo htmlspecialchars($response['message']); ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <?php if ($authenticated): ?>
+            <!-- Header avec bouton déconnexion -->
+            <div class="navbar-top">
+                <h1 style="margin: 0; font-size: 20px;"><i class="fa fa-cog"></i> Éditeur de Configuration - Test Enneagramme</h1>
+                <a href="?logout=1"><i class="fa fa-sign-out"></i> Déconnexion</a>
             </div>
-        <?php elseif ($response['message']): ?>
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <strong><i class="fa fa-exclamation-circle"></i> Erreur !</strong> <?php echo htmlspecialchars($response['message']); ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+            <?php if ($response['success']): ?>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <strong><i class="fa fa-check-circle"></i> Succès !</strong> <?php echo htmlspecialchars($response['message']); ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php elseif ($response['message']): ?>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong><i class="fa fa-exclamation-circle"></i> Erreur !</strong> <?php echo htmlspecialchars($response['message']); ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" enctype="multipart/form-data">
+                <!-- Header Section -->
+                <div class="section-title"><i class="fa fa-header"></i> En-tête (Header)</div>
+
+                <div class="form-group mb-3">
+                    <label for="logo">Logo <span class="text-muted">(fichier image)</span></label>
+                    <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                    <?php if (isset($config['logo'])): ?>
+                        <div class="current-file">
+                            <i class="fa fa-file-image-o"></i> Fichier actuel: <code><?php echo htmlspecialchars($config['logo']); ?></code>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="bg_image">Image de fond <span class="text-muted">(fichier image)</span></label>
+                    <input type="file" class="form-control" id="bg_image" name="bg_image" accept="image/*">
+                    <?php if (isset($config['bg_image'])): ?>
+                        <div class="current-file">
+                            <i class="fa fa-file-image-o"></i> Fichier actuel: <code><?php echo htmlspecialchars($config['bg_image']); ?></code>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="title">Titre</label>
+                    <input type="text" class="form-control" id="title" name="title" value="<?php echo htmlspecialchars($config['title'] ?? ''); ?>" placeholder="Ex: Test Enneagramme">
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="subtitle">Sous-titre</label>
+                    <input type="text" class="form-control" id="subtitle" name="subtitle" value="<?php echo htmlspecialchars($config['subtitle'] ?? ''); ?>" placeholder="Ex: Découvrez votre type de personnalité">
+                </div>
+
+                <!-- Content Section -->
+                <div class="section-title"><i class="fa fa-file-text-o"></i> Contenu</div>
+
+                <div class="form-group mb-3">
+                    <label for="intro_text">Texte d'introduction <span class="text-muted">(HTML riche)</span></label>
+                    <textarea id="intro_text" name="intro_text" class="tinymce-editor"><?php echo isset($config['intro_text']) ? htmlspecialchars($config['intro_text']) : ''; ?></textarea>
+                </div>
+
+                <!-- Footer Section -->
+                <div class="section-title"><i class="fa fa-footer"></i> Pied de page (Footer)</div>
+
+                <div class="form-group mb-3">
+                    <label for="footer_text">Texte de footer <span class="text-muted">(HTML riche)</span></label>
+                    <textarea id="footer_text" name="footer_text" class="tinymce-editor"><?php echo isset($config['footer_text']) ? htmlspecialchars($config['footer_text']) : ''; ?></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-submit">
+                        <i class="fa fa-save"></i> Enregistrer la configuration
+                    </button>
+                </div>
+            </form>
+
+        <?php else: ?>
+            <!-- Login Form -->
+            <h1><i class="fa fa-lock"></i> Authentification</h1>
+
+            <?php if ($login_error): ?>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong><i class="fa fa-exclamation-circle"></i> Erreur !</strong> <?php echo htmlspecialchars($login_error); ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
+            <div class="login-container">
+                <form method="POST">
+                    <div class="form-group mb-3">
+                        <label for="login_password">Mot de passe</label>
+                        <input type="password" class="form-control" id="login_password" name="login_password" placeholder="Entrez votre mot de passe" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-sign-in"></i> Se connecter
+                        </button>
+                    </div>
+                </form>
             </div>
         <?php endif; ?>
-
-        <form method="POST" enctype="multipart/form-data">
-            <!-- Header Section -->
-            <div class="section-title"><i class="fa fa-header"></i> En-tête (Header)</div>
-
-            <div class="form-group mb-3">
-                <label for="logo">Logo <span class="text-muted">(fichier image)</span></label>
-                <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
-                <?php if (isset($config['logo'])): ?>
-                    <div class="current-file">
-                        <i class="fa fa-file-image-o"></i> Fichier actuel: <code><?php echo htmlspecialchars($config['logo']); ?></code>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <div class="form-group mb-3">
-                <label for="bg_image">Image de fond <span class="text-muted">(fichier image)</span></label>
-                <input type="file" class="form-control" id="bg_image" name="bg_image" accept="image/*">
-                <?php if (isset($config['bg_image'])): ?>
-                    <div class="current-file">
-                        <i class="fa fa-file-image-o"></i> Fichier actuel: <code><?php echo htmlspecialchars($config['bg_image']); ?></code>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <div class="form-group mb-3">
-                <label for="title">Titre</label>
-                <input type="text" class="form-control" id="title" name="title" value="<?php echo htmlspecialchars($config['title'] ?? ''); ?>" placeholder="Ex: Test Enneagramme">
-            </div>
-
-            <div class="form-group mb-3">
-                <label for="subtitle">Sous-titre</label>
-                <input type="text" class="form-control" id="subtitle" name="subtitle" value="<?php echo htmlspecialchars($config['subtitle'] ?? ''); ?>" placeholder="Ex: Découvrez votre type de personnalité">
-            </div>
-
-            <!-- Content Section -->
-            <div class="section-title"><i class="fa fa-file-text-o"></i> Contenu</div>
-
-            <div class="form-group mb-3">
-                <label for="intro_text">Texte d'introduction <span class="text-muted">(HTML riche)</span></label>
-                <textarea id="intro_text" name="intro_text" class="tinymce-editor"><?php echo isset($config['intro_text']) ? htmlspecialchars($config['intro_text']) : ''; ?></textarea>
-            </div>
-
-            <!-- Footer Section -->
-            <div class="section-title"><i class="fa fa-footer"></i> Pied de page (Footer)</div>
-
-            <div class="form-group mb-3">
-                <label for="footer_text">Texte de footer <span class="text-muted">(HTML riche)</span></label>
-                <textarea id="footer_text" name="footer_text" class="tinymce-editor"><?php echo isset($config['footer_text']) ? htmlspecialchars($config['footer_text']) : ''; ?></textarea>
-            </div>
-
-            <!-- Submit Button -->
-            <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-primary btn-submit">
-                    <i class="fa fa-save"></i> Enregistrer la configuration
-                </button>
-            </div>
-        </form>
     </div>
 
+    <?php if ($authenticated): ?>
     <script>
         tinymce.init({
             selector: '.tinymce-editor',
@@ -218,5 +303,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             license_key: 'gpl'
         });
     </script>
+    <?php endif; ?>
 </body>
 </html>
