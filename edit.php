@@ -52,8 +52,14 @@ if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['lo
     if (isset($_POST['intro_text'])) {
         $config['intro_text'] = $_POST['intro_text'];
     }
+	if (isset($_POST['end_text'])) {
+        $config['end_text'] = $_POST['end_text'];
+    }
     if (isset($_POST['footer_text'])) {
         $config['footer_text'] = $_POST['footer_text'];
+    }
+	if (isset($_POST['bg_position'])) {
+        $config['bg_position'] = $_POST['bg_position'];
     }
 
     // Handle logo upload
@@ -226,6 +232,16 @@ if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['lo
                     <?php endif; ?>
                 </div>
 
+				<div class="form-group mb-3">
+                    <label for="bg_position">Position CSS image de fond</label>
+                    <input type="text" class="form-control" id="bg_position" name="bg_position" value="<?php echo htmlspecialchars($config['bg_position'] ?? ''); ?>" placeholder="Ex: center center">
+					<div>Exemples: <span class="badge bg-primary">center center</span>,
+						<span class="badge bg-primary">top left</span>,
+						<span class="badge bg-primary">bottom right</span>,
+						<span class="badge bg-primary">60% 40%</span>
+					</div>
+                </div>
+
                 <div class="form-group mb-3">
                     <label for="title">Titre</label>
                     <input type="text" class="form-control" id="title" name="title" value="<?php echo htmlspecialchars($config['title'] ?? ''); ?>" placeholder="Ex: Test Enneagramme">
@@ -244,8 +260,16 @@ if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['lo
                     <textarea id="intro_text" name="intro_text" class="tinymce-editor"><?php echo isset($config['intro_text']) ? htmlspecialchars($config['intro_text']) : ''; ?></textarea>
                 </div>
 
+				<!-- End Section -->
+                <div class="section-title"> Fin de formulaire</div>
+
+                <div class="form-group mb-3">
+                    <label for="end_text">Texte de fin de formulaire <span class="text-muted">(HTML riche)</span></label>
+                    <textarea id="end_text" name="end_text" class="tinymce-editor"><?php echo isset($config['end_text']) ? htmlspecialchars($config['end_text']) : ''; ?></textarea>
+                </div>
+
                 <!-- Footer Section -->
-                <div class="section-title"><i class="fa fa-footer"></i> Pied de page (Footer)</div>
+                <div class="section-title"> Pied de page (Footer)</div>
 
                 <div class="form-group mb-3">
                     <label for="footer_text">Texte de footer <span class="text-muted">(HTML riche)</span></label>
@@ -292,15 +316,25 @@ if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['lo
         tinymce.init({
             selector: '.tinymce-editor',
             language: 'fr_FR',
-            plugins: 'lists link image code fullscreen',
-            toolbar: 'undo redo | formatselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist | link image | code fullscreen',
-            height: 300,
-            menubar: false,
+            menubar: "edit insert view format table tools help",
+			toolbar: "jxtdbuttons bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | lineheight | styles | blocks fontfamily fontsize | searchreplace | bullist numlist | outdent indent | undo redo | link unlink anchor image | code | forecolor backcolor | fullscreen | table | subscript superscript | charmap emoticons media hr ltr rtl | cut copy paste pastetext | visualchars visualblocks nonbreaking blockquote jtemplate | print preview codesample insertdatetime removeformat language",
+			//"plugins": "autolink,lists,importcss,quickbars,jxtdbuttons,searchreplace,link,anchor,image,code,fullscreen,table,charmap,emoticons,media,directionality,visualchars,visualblocks,nonbreaking,jtemplate,preview,codesample,insertdatetime,wordcount,advlist,autosave,joomlaHighlighter,jdragndrop,autoresize",
+			plugins: "autolink,lists,importcss,quickbars,searchreplace,link,anchor,image,code,fullscreen,table,charmap,emoticons,media,directionality,visualchars,visualblocks,nonbreaking,preview,codesample,insertdatetime,wordcount,advlist,autoresize",
+			height: 300,
+			resize: "both",
+			width: "100%",
             branding: false,
             content_css: false,
             skin: 'oxide',
             promotion: false,
-            license_key: 'gpl'
+            license_key: 'gpl',
+			font_size_formats: "8px 10px 12px 14px 18px 20px 22px 24px 26px 28px 30px 32px 34px 36px",
+			external_plugins: null,
+			contextmenu: null,
+			toolbar_sticky: true,
+			toolbar_mode: "sliding",
+			
+			
         });
     </script>
     <?php endif; ?>
