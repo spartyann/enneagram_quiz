@@ -191,8 +191,8 @@ if ($authenticated && $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['lo
     <div class="editor-container">
         <?php if ($authenticated): ?>
             <!-- Header avec bouton déconnexion -->
-            <div class="navbar-top">
-                <h1 style="margin: 0; font-size: 20px;"><i class="fa fa-cog"></i> Éditeur de Configuration - Test Enneagramme</h1>
+            <div class="navbar-top p-3">
+                <h1 style="margin: 0; font-size: 20px; color: white;"><i class="fa fa-cog"></i> Éditeur de Configuration - Test Enneagramme</h1>
                 <a href="?logout=1"><i class="fa fa-sign-out"></i> Déconnexion</a>
             </div>
 
