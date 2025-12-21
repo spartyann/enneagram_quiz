@@ -1,8 +1,6 @@
 # Test Ennéagramme
 
-<div style="text-align:center">
-	<img src="assets/images/logo.webp" alt="drawing" style="width:200px;"/>
-</div>
+<img src="assets/images/logo.webp" alt="drawing" style="width:200px;"/>
 
 Voici un test énnéagramme version française intégrable sur site internet.
 
