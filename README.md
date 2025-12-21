@@ -8,6 +8,7 @@ Voici un test énnéagramme version française intégrable sur site internet.
 
 Utiliser la page `edit.php` pour modifier:
 - Image de fond
+- Position CSS de l'image de fond
 - Logo
 - Titre
 - Sous-titre
